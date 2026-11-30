@@ -229,7 +229,7 @@ void *schedulerErrutina(void *arg) {
                 break;
             }
             printf("[Scheduler] PID %d -> CPU %d, core %d, hwthread %d\n",
-                   process->pid, hw->cpu_id, hw->core_id, hw->thread_id);
+                   process->pid, process->life_time, hw->cpu_id, hw->core_id, hw->thread_id);
         }
     }
 
