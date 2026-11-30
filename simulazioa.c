@@ -205,6 +205,11 @@ PCB *policy_fcfs(ProcessQueue *ready)
 	return pcb;
 }
 
+PCB *policy_rr(ProcessQueue *ready)
+{
+	return policy_fcfs(ready);
+}
+
 PCB *policy_sjf(ProcessQueue *ready)
 {
 	Node *prev = NULL;
@@ -298,8 +303,14 @@ void machine_consume_tick(Machine *m, ProcessQueue *finished)
 		if(!hw->busy || pcb == NULL) continue;
 
 		pcb->life_time--;
+
+		if(quantum > 0) pcb->quantum--; 
+
+		*int pcb = &pcb2->life--;
+
 		if(pcb->life_time<=0)
 		{
+			// Amaitu bada amaitzeak quantumaren aurretik lehentasuna du
 			printf("[Clock] Prozesua %d amaituta (CPU %d, core %d, thread %d)\n",
 			       pcb->pid, hw->cpu_id, hw->core_id, hw->thread_id);
 
@@ -310,6 +321,18 @@ void machine_consume_tick(Machine *m, ProcessQueue *finished)
 			m->free_hwthreads++;
 
 			if (enqueue_pcb(finished, pcb) != 0) free(pcb);
+		} 
+		else if (quantum > 0 && pcb->quantum <= 0)
+		{
+			printf("[Clock] Prozesua %d kanporatuta, quantum-a agortu da (falta zaion bizitza: %d)\n",
+			       pcb->pid, pcb->life_time);
+			pcb->egoera = PROC_READY;
+			pcb->hwthread = NULL;
+			hw->process = NULL;
+			hw->busy = 0;
+			m->free_hwthreads++;
+
+			if(enqueue_pcb(ready, pcb) != 0) free(pcb);
 		}
 	}
 	pthread_mutex_unlock(&m->mutex);
