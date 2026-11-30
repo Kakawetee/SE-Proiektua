@@ -56,12 +56,13 @@ typedef PCB *(*SchedPolicy)(ProcessQueue *ready);
 
 PCB *policy_fcfs(ProcessQueue *ready);
 PCB *policy_sjf(ProcessQueue *ready);
+PCB *policy_rr(ProcessQueue *ready);
 
 int machine_free_count(Machine *machine);
 // Helbide bikoitza HWThread-a atera ahal izateko
 int dispatch_process(Machine *machine, PCB *pcb, HWThread **hw_out);
 // prozesuaren tick-a kontsumitu
-void machine_consume_tick(Machine *machine, ProcessQueue *finished);
+void machine_consume_tick(Machine *machine, ProcessQueue *ready, ProcessQueue *finished, int quantum);
 // create_process-eko ilaratzea banandu
 int enqueue_pcb(ProcessQueue *queue, PCB *pcb);
 
