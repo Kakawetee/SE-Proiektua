@@ -20,7 +20,8 @@ extern pthread_cond_t cond_pg;
 extern pthread_mutex_t mutex_ilara;
 extern pthread_cond_t cond_ilara;
 
-ThreadArgs sortuThreadArgs(int clock_freq, int timer_freq, int duration, ProcessQueue *queue, ProcessQueue *finished, Machine *machine, SchedPolicy policy) {
+ThreadArgs sortuThreadArgs(int clock_freq, int timer_freq, int duration, 
+    ProcessQueue *queue, ProcessQueue *finished, Machine *machine, SchedPolicy policy, int quantum) {
     // Hari guztiek behar duten konfigurazioa egitura bakarrean biltzen du.
     ThreadArgs args = {
         .clock_freq = clock_freq,
@@ -30,9 +31,10 @@ ThreadArgs sortuThreadArgs(int clock_freq, int timer_freq, int duration, Process
         .finished = finished,
         .machine = machine,
         .policy = policy
+        .quantum = quantum
     };
 
-    if (queue == NULL || finished == NULL || machine == NULL || policy == NULL) {
+    if (queue == NULL || finished == NULL || machine == NULL || policy == NULL || quantum == NULL) {
         // Ilara nulua bada, konfigurazioa ez da balioduna.
         fprintf(stderr, "Error: Invalid arguments to sortuThreadArgs\n");
         return (ThreadArgs){0};
@@ -66,7 +68,7 @@ void *clockErrutina(void *arg) {
         done = 0;
         ticks_erloju++;
         // Exekutatzen ari diren prozesuen bizitza kontsumitu
-        machine_consume_tick(args->machine, args->finished);
+        machine_consume_tick(args->machine, args->queue, args->finished, args->quantum);
         
         // Tenporizadore guztiak batera esnatzen ditu tick berria prozesatzeko.
         pthread_cond_broadcast(&cond_timer2);
@@ -222,6 +224,7 @@ void *schedulerErrutina(void *arg) {
             if (process == NULL) {
                 break; 
             }
+            process->quantum = args->quantum; // txanda berria (RR) beste politiketan 0
             HWThread *hw = NULL;
             if (dispatch_process(args->machine, process, &hw) != 0) {
                 fprintf(stderr, "Error: dispatch_process failed\n");
