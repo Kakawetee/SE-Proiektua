@@ -242,7 +242,7 @@ PCB *policy_sjf(ProcessQueue *ready)
 	// Bestela, jauzi egiten da
 	else best_prev->next = best->next;
 
-	if(best == ready->tail) ready->tail = best->prev;
+	if(best == ready->tail) ready->tail = best_prev;
 	ready->size--;
 	pcb = best->pcb;
 
@@ -292,7 +292,7 @@ int dispatch_process(Machine *m, PCB *pcb, HWThread **hw_out)
 	return ENOSPC;
 }
 
-void machine_consume_tick(Machine *m, ProcessQueue *finished)
+void machine_consume_tick(Machine *m, ProcessQueue *ready, ProcessQueue *finished, int quantum)
 {
 	pthread_mutex_lock(&m->mutex);
 	for (int i = 0; i < m->total_hwthreads; i++) {
@@ -305,8 +305,6 @@ void machine_consume_tick(Machine *m, ProcessQueue *finished)
 		pcb->life_time--;
 
 		if(quantum > 0) pcb->quantum--; 
-
-		*int pcb = &pcb2->life--;
 
 		if(pcb->life_time<=0)
 		{

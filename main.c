@@ -138,6 +138,15 @@ int main(int argc, char *argv[])
 	{
 		
 		fprintf(stderr, "Errorea ilara hasieratzean.\n");
+		destroy_machine(&machine);
+		return 1;
+	}
+
+	ProcessQueue finished;
+	if (init_process_queue(&finished) != 0)
+	{
+		
+		fprintf(stderr, "Errorea amaituen ilara hasieratzean.\n");
 		destroy_process_queue(&queue);
 		destroy_machine(&machine);
 		return 1;

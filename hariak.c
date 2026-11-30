@@ -30,11 +30,11 @@ ThreadArgs sortuThreadArgs(int clock_freq, int timer_freq, int duration,
         .queue = queue,
         .finished = finished,
         .machine = machine,
-        .policy = policy
+        .policy = policy,
         .quantum = quantum
     };
 
-    if (queue == NULL || finished == NULL || machine == NULL || policy == NULL || quantum == NULL) {
+    if (queue == NULL || finished == NULL || machine == NULL || policy == NULL || quantum < 0) {
         // Ilara nulua bada, konfigurazioa ez da balioduna.
         fprintf(stderr, "Error: Invalid arguments to sortuThreadArgs\n");
         return (ThreadArgs){0};
@@ -231,8 +231,8 @@ void *schedulerErrutina(void *arg) {
                 free(process);
                 break;
             }
-            printf("[Scheduler] PID %d -> CPU %d, core %d, hwthread %d\n",
-                   process->pid, process->life_time, hw->cpu_id, hw->core_id, hw->thread_id);
+            printf("[Scheduler] PID %d -> CPU %d, life_time %d, core %d, hwthread %d\n",
+                   process->pid, hw->cpu_id, process->life_time, hw->core_id, hw->thread_id);
         }
     }
 
