@@ -24,3 +24,50 @@
 #define PAGE_COUNT       (1u << (MEM_ADDR_BITS - PAGE_OFFSET_BITS)) // 4096 orri/prozesu
 #define PT_WORDS         PAGE_COUNT
 // orri-taula: hitz 1 sarrera bakoitzeko
+
+// Orri-taularen sarrera: [valid (bit 31) | PFN]
+#define PTE_VALID       0x80000000u
+#define PTE_PFN_MASK    0x00FFFFFFu
+
+
+#define TLB_ENTRIES     16
+
+
+typedef struct
+{
+    uint32_t *words;        // MEM_WORDS hitz
+    uint32_t next_pt;       // hurrengo orri-taula librearen hitz-helbidea (kernel zona)
+    uint32_t next_frame;    // hurrengo marko librearen zenbakia (erabiltzaile zona)
+    pthread_mutex_t mutex;  // esleipenak babesten ditu (ez hitzen irakurketa/idazketa)
+} PhysicalMemory;
+
+// Hardware harien itzulpen-osagaiak
+
+// Transaction Lookaside Buffer Entry
+typedef struct
+{
+    int valid;
+    uint32_t vpn;   // Virtual Page Number
+    uint32_t pfn;   // Physical Frame Number
+}   TLBEntry;
+
+typedef struct{
+    TLBEntry entries[TLB_ENTRIES];
+} TLB;
+
+typedef struct
+{
+    TLB tlb;
+    PhysicalMemory *mem;    // Itzulpenaren ondoren sartzen den memoria
+} MMU;
+
+int     mem_init(PhysicalMemory *mem);
+void    mem_destroy(PhysicalMemory *mem);
+int     mem_read(PhysicalMemory *mem, uint32_t paddr, uint32_t *value);
+int     mem_write(PhysicalMemory *mem, uint32_t paddr, uint32_t value);
+int     mem_alloc_page_table(PhysicalMemory *mem, uint32_t *pt_base);
+int     mem_alloc_frame(PhysicalMemory *mem, uint32_t *pfn);
+
+void tlb_flush(TLB *tlb);
+
+#endif
