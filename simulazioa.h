@@ -2,8 +2,12 @@
 #define SIMULAZIOA_H
 
 #include <pthread.h> // Necesario para el mutex
+#include <stdint.h>
+#include "memoria.h"
 
 typedef enum { PROC_READY, PROC_RUNNING, PROC_FINISHED } ProcessState;
+
+typedef struct { uint32_t code; uint32_t data; uint32_t pgb; } MemoryInfo; // el "mm" del enunciado
 
 typedef struct HWThread HWThread;
 typedef struct PCB PCB;
@@ -18,13 +22,19 @@ struct PCB
     int prio; // Oraindik ez dugu inplementatuko
     int quantum; // Oraindik ez dugu inplementatuko
 	HWThread *hwthread; // NULL ez badago exekuzioan
+
+	MemoryInfo mm;
 };
 
 struct HWThread
 {
-	int cpu_id, core_id, thread_id; // Pijada mesopotamica
+	int cpu_id, core_id, thread_id;
     int busy;
     PCB *process;
+
+	uin32_t pc, ir, ptbr;
+	uint32_t regs[16];
+	MMU mmu;
 };
 
 typedef struct
@@ -67,7 +77,8 @@ void machine_consume_tick(Machine *machine, ProcessQueue *ready, ProcessQueue *f
 int enqueue_pcb(ProcessQueue *queue, PCB *pcb);
 
 
-int init_machine(Machine *machine, int cpu_numb, int cores_per_cpu, int hwthreads_per_core);
+int init_machine(Machine *machine, int cpu_numb, int cores_per_cpu, 
+				int hwthreads_per_core, PhysicalMemory *mem);
 void destroy_machine(Machine *machine);
 void init_pcb(PCB *pcb, int pid, int life_time, int arrival_time);
 void init_node(Node *node, PCB *pcb);
