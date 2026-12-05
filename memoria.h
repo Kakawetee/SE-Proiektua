@@ -4,32 +4,31 @@
 #include <stdint.h>
 #include <pthread.h>
 
-// ??????
 // MEMORIA FISIKOA //
 // 24 biteko helbide-busa: 2^24 posizio, bakoitza hitz bat (4 byte / 32 bit)
-#define MEM_ADDR_BITS   24
-#define MEM_WORDS       (1u << MEM_ADDR_BITS)
-#define WORD_BYTES      4u
+#define PMEM_ADDR_BITS   24                      // Memoria fisikoak dituen bit-ak
+#define MEM_WORDS       (1u << PMEM_ADDR_BITS)   // Memoria fisikoak dituen hitz kopurua (Guztira 32 bit)
+#define WORD_BYTES      4u                      // 4 byteko hitza-> Offset-a 2 bit
 
 // Kernel zona: 0x00000 .. 0x3FFFFF orri taulentzat
 // Erabiltzaile zona: 0x400000
-#define KERNEL_WORDS    0x400000u
-#define USER_BASE       KERNEL_WORDS
+#define KERNEL_WORDS    0x400000u               // Helbide horretaraino erreserbatua kernelarentzat
+#define USER_BASE       KERNEL_WORDS            // Helbide horretik aurrera erabiltzailearentzat dira
 
-// ??????
 // Memoria birtuala
 // Helbide birtuala = 24 biteko BYTE-helbidea (.elf fitxategietan bezala, 4ko jauziak):
 // [ VPN (12 bit) | offset (12 bit) ] -> orria = 4096 = 1024 hitz = marko bat
-#define PAGE_OFFSET_BITS 12
-#define PAGE_BYTES       (1u << PAGE_OFFSET_BITS)
-#define PAGE_WORDS       (PAGE_BYTES / WORD_BYTES)
-#define PAGE_COUNT       (1u << (MEM_ADDR_BITS - PAGE_OFFSET_BITS)) // 4096 orri/prozesu
-#define PT_WORDS         PAGE_COUNT
+#define VMEM_ADDR_BITS   24                                             // Memoria birtualak dituen bitak 
+#define PAGE_OFFSET_BITS 12                                             // 12 bit-eko offset-a
+#define PAGE_BYTES       (1u << PAGE_OFFSET_BITS)                       // Orri baten barruan dauden helbideak -> 2¹²
+#define PAGE_WORDS       (PAGE_BYTES / WORD_BYTES)                      // Hitz bakoitza 4 byte -> 4096 offset / 4 byte = 1024 hitz
+#define PAGE_COUNT       (1u << (VMEM_ADDR_BITS - PAGE_OFFSET_BITS))    // Memoria tamainari offset-a kendu jakiteko zenbat horri geratzen diren
+#define PT_WORDS         PAGE_COUNT                                     // Page-tableak dituen sarrerak, kasu honetan, orri kopuruarekin bat dator
 // orri-taula: hitz 1 sarrera bakoitzeko
 
 // Orri-taularen sarrera: [valid (bit 31) | PFN]
-#define PTE_VALID       0x80000000u
-#define PTE_PFN_MASK    0x00FFFFFFu
+#define PTE_VALID       0x80000000u         // Page Table Entry baliodunaren maskara, ikusteko ea marko batekin mapeatuta dagoen (31. bita 1 gainuntzekoa 0)
+#define PTE_PFN_MASK    0x00FFFFFFu         // Physical Frame Number sarreratik eskuratzeko balio du (8 bit altuak 0-ra, 24 bit-ak 1era)
 
 
 #define TLB_ENTRIES     16
@@ -68,7 +67,6 @@ void    mem_destroy(PhysicalMemory *mem);
 int     mem_read(PhysicalMemory *mem, uint32_t paddr, uint32_t *value);
 int     mem_write(PhysicalMemory *mem, uint32_t paddr, uint32_t value);
 
-// ??????
 int     mem_alloc_page_table(PhysicalMemory *mem, uint32_t *pt_base);
 int     mem_alloc_frame(PhysicalMemory *mem, uint32_t *pfn);
 
