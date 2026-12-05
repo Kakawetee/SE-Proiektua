@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <pthread.h>
 
+// ??????
 // MEMORIA FISIKOA //
 // 24 biteko helbide-busa: 2^24 posizio, bakoitza hitz bat (4 byte / 32 bit)
 #define MEM_ADDR_BITS   24
@@ -15,6 +16,7 @@
 #define KERNEL_WORDS    0x400000u
 #define USER_BASE       KERNEL_WORDS
 
+// ??????
 // Memoria birtuala
 // Helbide birtuala = 24 biteko BYTE-helbidea (.elf fitxategietan bezala, 4ko jauziak):
 // [ VPN (12 bit) | offset (12 bit) ] -> orria = 4096 = 1024 hitz = marko bat
@@ -65,6 +67,8 @@ int     mem_init(PhysicalMemory *mem);
 void    mem_destroy(PhysicalMemory *mem);
 int     mem_read(PhysicalMemory *mem, uint32_t paddr, uint32_t *value);
 int     mem_write(PhysicalMemory *mem, uint32_t paddr, uint32_t value);
+
+// ??????
 int     mem_alloc_page_table(PhysicalMemory *mem, uint32_t *pt_base);
 int     mem_alloc_frame(PhysicalMemory *mem, uint32_t *pfn);
 

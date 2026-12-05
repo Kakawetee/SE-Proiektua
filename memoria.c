@@ -3,6 +3,7 @@
 #include <errno.h>
 #include <stdlib.h>
 
+// ??????
 #define TOTAL_FRAMES (MEM_WORDS / PAGE_WORDS)
 
 int mem_init(PhysicalMemory *mem)
@@ -53,7 +54,7 @@ int mem_write(PhysicalMemory *mem, uint32_t paddr, uint32_t value)
     return 0;
 }
 
-
+// ??????
 int mem_alloc_page_table(PhysicalMemory *mem, uint32_t *pt_base)
 {
     if (mem == NULL || pt_base == NULL) return EINVAL;
@@ -73,6 +74,7 @@ int mem_alloc_page_table(PhysicalMemory *mem, uint32_t *pt_base)
     return 0;
 }
 
+// ??????
 int mem_alloc_frame(PhysicalMemory *mem, uint32_t *pfn)
 {
     if (mem == NULL || pfn == NULL) return EINVAL;
