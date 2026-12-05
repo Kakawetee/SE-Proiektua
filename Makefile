@@ -1,19 +1,22 @@
 CC = gcc
 CFLAGS = -Wall -pthread
-
+ 
+OBJS = main.o simulazioa.o hariak.o memoria.o loader.o
+ 
 all: simulatzailea
-
-simulatzailea: main.o simulazioa.o hariak.o
-	$(CC) $(CFLAGS) -o simulatzailea main.o simulazioa.o hariak.o
-
-main.o: main.c simulazioa.h hariak.h
-	$(CC) $(CFLAGS) -c main.c
-
-simulazioa.o: simulazioa.c simulazioa.h
-	$(CC) $(CFLAGS) -c simulazioa.c
-
-hariak.o: hariak.c hariak.h simulazioa.h
-	$(CC) $(CFLAGS) -c hariak.c
-
+ 
+simulatzailea: $(OBJS)
+	$(CC) $(CFLAGS) -o simulatzailea $(OBJS)
+ 
+main.o: main.c simulazioa.h hariak.h memoria.h
+simulazioa.o: simulazioa.c simulazioa.h memoria.h
+hariak.o: hariak.c hariak.h simulazioa.h memoria.h loader.h
+memoria.o: memoria.c memoria.h
+loader.o: loader.c loader.h simulazioa.h memoria.h
+ 
+%.o: %.c
+	$(CC) $(CFLAGS) -c $<
+ 
 clean:
 	rm -f *.o simulatzailea
+ 

@@ -32,7 +32,7 @@ struct HWThread
     int busy;
     PCB *process;
 
-	uin32_t pc, ir, ptbr;
+	uint32_t pc, ir, ptbr;
 	uint32_t regs[16];
 	MMU mmu;
 };
