@@ -66,7 +66,6 @@ int     mem_init(PhysicalMemory *mem);
 void    mem_destroy(PhysicalMemory *mem);
 int     mem_read(PhysicalMemory *mem, uint32_t paddr, uint32_t *value);
 int     mem_write(PhysicalMemory *mem, uint32_t paddr, uint32_t value);
-
 int     mem_alloc_page_table(PhysicalMemory *mem, uint32_t *pt_base);
 int     mem_alloc_frame(PhysicalMemory *mem, uint32_t *pfn);
 

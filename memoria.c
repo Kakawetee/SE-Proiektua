@@ -54,19 +54,23 @@ int mem_write(PhysicalMemory *mem, uint32_t paddr, uint32_t value)
     return 0;
 }
 
-// ??????
+
+// Prozesu bakoitzaren Page Tablea kargatzen du, behin prozesuko.
+// 4096 hitz jarraian, Kernel Zonan
 int mem_alloc_page_table(PhysicalMemory *mem, uint32_t *pt_base)
 {
     if (mem == NULL || pt_base == NULL) return EINVAL;
 
     pthread_mutex_lock(&mem->mutex);
     
+    // Egiaztatu ea Page Tablea Kernel Zonan kabitzen den
     if(mem->next_pt + PT_WORDS > KERNEL_WORDS)
     {
         pthread_mutex_unlock(&mem->mutex);
         return ENOSPC;  // kernel zona beteta
     }
-
+    // Kabitzen bada, page_tablearen oinarria
+    // Eguneratu hurrengo page tablearen helbidearekin
     *pt_base = mem->next_pt;
     mem->next_pt += PT_WORDS;
     pthread_mutex_unlock(&mem->mutex);
@@ -74,19 +78,22 @@ int mem_alloc_page_table(PhysicalMemory *mem, uint32_t *pt_base)
     return 0;
 }
 
-// ??????
+// Memorian gorde markoa
 int mem_alloc_frame(PhysicalMemory *mem, uint32_t *pfn)
 {
     if (mem == NULL || pfn == NULL) return EINVAL;
 
     pthread_mutex_lock(&mem->mutex);
 
+    // Markoen tamaina finkoa denez, ikusi ea hurrengoa overflow den
+    // Erabiltzaile zonaren barruan
     if(mem->next_frame > TOTAL_FRAMES)
     {
         pthread_mutex_unlock(&mem->mutex);
         return ENOSPC;  // erabiltzaile zona beteta
     }
 
+    // Hurrengorako eguneratu
     *pfn = mem->next_frame++;
     pthread_mutex_unlock(&mem->mutex);
 
