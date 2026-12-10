@@ -7,6 +7,7 @@
 
 typedef enum { PROC_READY, PROC_RUNNING, PROC_FINISHED } ProcessState;
 
+// PGB: Page Table Base (Prozesuaren orri taularen helbide fisikoa)
 typedef struct { uint32_t code; uint32_t data; uint32_t pgb; } MemoryInfo; // el "mm" del enunciado
 
 typedef struct HWThread HWThread;
@@ -15,6 +16,7 @@ typedef struct Node Node;
 
 struct PCB
 {
+	MemoryInfo mm;
 	int pid;
     ProcessState egoera;
 	int life_time;
@@ -28,13 +30,16 @@ struct PCB
 
 struct HWThread
 {
-	int cpu_id, core_id, thread_id;
-    int busy;
-    PCB *process;
-
+	// PC: Program counter
+	// IR: Instruction Register
+	// PTBR: Page Table Base Register
 	uint32_t pc, ir, ptbr;
 	uint32_t regs[16];
 	MMU mmu;
+
+	int cpu_id, core_id, thread_id;
+    int busy;
+    PCB *process;
 };
 
 typedef struct

@@ -6,9 +6,9 @@
 
 // *** SORTUTAKO STRUCT-AK HASIERATZEKO FUNTZIOAK *** //
 ////////////////////////////////////////////////////////
-int init_machine(Machine *m, int cpus, int cores, int hwthreads)
+int init_machine(Machine *m, int cpus, int cores, int hwthreads, PhysicalMemory *mem)
 {
-	if (m == NULL)
+	if (m == NULL || mem == NULL)
 	{
 		return EINVAL;
 	}
@@ -28,6 +28,9 @@ int init_machine(Machine *m, int cpus, int cores, int hwthreads)
         m->hwthreads[i].thread_id = i % hwthreads;
         m->hwthreads[i].busy = 0;
         m->hwthreads[i].process = NULL;
+
+		m->hwthreads[i].mmu.mem = mem;
+		tlb_flush(&m->hwthreads[i].mmu.tlb);
     }
     return pthread_mutex_init(&m->mutex, NULL);
 }
@@ -56,6 +59,7 @@ void init_pcb(PCB *pcb, int pid, int life_time, int arrival_time)
 	pcb->prio = 0;
 	pcb->quantum = 0;
 	pcb->hwthread = NULL;
+	pcb->mm.code = 0; pcb->mm.data = 0; pcb->mm.pgb = 0;
 }
 
 void init_node(Node *node, PCB *pcb)
@@ -278,6 +282,11 @@ int dispatch_process(Machine *m, PCB *pcb, HWThread **hw_out)
 			m->hwthreads[i].process = pcb;
 			pcb->hwthread = &m->hwthreads[i];
 			pcb->egoera = PROC_RUNNING;
+
+			m->hwthreads[i].ptbr = pcb->mm.pgb;
+			m->hwthreads[i].pc = pcb->mm.code;
+			tlb_flush(&m->hwthreads[i].mmu.tlb);
+
 			m->free_hwthreads--;
 			// NULL baliozkoa da, use-after-free arazoa solbatzeko erabiltzen da,
 			// schedulerrak prozesua zein harietan geratu den jakin behar du
