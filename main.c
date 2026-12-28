@@ -1,6 +1,6 @@
 #include "simulazioa.h"
 #include "hariak.h"
-#include "loader.h"
+#include "memoria.h"
 
 #include <pthread.h>
 #include <errno.h>
@@ -127,8 +127,15 @@ int main(int argc, char *argv[])
 	}
 	
 // 1. Datu egiturak hasieratu
-	Machine machine;
-	if (init_machine(&machine, cpus, cores, hwthreads) != 0)
+    PhysicalMemory mem;
+    if (mem_init(&mem) != 0)
+    {
+        fprintf(stderr, "Errorea memoria fisikoa hasieratzean.\n");
+		return 1;
+    }
+
+    Machine machine;
+	if (init_machine(&machine, cpus, cores, hwthreads, &mem) != 0)
 	{
 		fprintf(stderr, "Errorea makina hasieratzean.\n");
 		return 1;
@@ -187,5 +194,6 @@ int main(int argc, char *argv[])
 	destroy_process_queue(&queue);
 	destroy_process_queue(&finished);
 	destroy_machine(&machine);
+    mem_destroy(&mem);
 	return 0;
 }

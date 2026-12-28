@@ -13,7 +13,7 @@ int mem_init(PhysicalMemory *mem)
     if (mem == NULL) return EINVAL;
 
     mem->words = calloc(MEM_WORDS, sizeof(uint32_t));
-    if(mem->words = NULL) return ENOMEM;
+    if(mem->words == NULL) return ENOMEM;
 
     mem->next_pt = 0;
     mem->next_frame = USER_BASE / PAGE_WORDS;   // lehen marko librea: erabiltzaile zonaren hasiera
@@ -40,7 +40,7 @@ void mem_destroy(PhysicalMemory *mem)
 
 int mem_read(PhysicalMemory *mem, uint32_t paddr, uint32_t *value)
 {
-    if(mem == NULL || paddr >= MEM_WORDS ) return EINVAL;
+    if(mem == NULL || mem->words == NULL || value == NULL || paddr >= MEM_WORDS ) return EINVAL;
 
     *value = mem->words[paddr];
     return 0;
@@ -48,7 +48,7 @@ int mem_read(PhysicalMemory *mem, uint32_t paddr, uint32_t *value)
 
 int mem_write(PhysicalMemory *mem, uint32_t paddr, uint32_t value)
 {
-    if(mem == NULL || paddr >= MEM_WORDS ) return EINVAL;
+    if(mem == NULL || mem->words == NULL || paddr >= MEM_WORDS ) return EINVAL;
 
     mem->words[paddr] = value;
     return 0;
@@ -87,7 +87,7 @@ int mem_alloc_frame(PhysicalMemory *mem, uint32_t *pfn)
 
     // Markoen tamaina finkoa denez, ikusi ea hurrengoa overflow den
     // Erabiltzaile zonaren barruan
-    if(mem->next_frame > TOTAL_FRAMES)
+    if(mem->next_frame >= TOTAL_FRAMES)
     {
         pthread_mutex_unlock(&mem->mutex);
         return ENOSPC;  // erabiltzaile zona beteta
@@ -98,4 +98,16 @@ int mem_alloc_frame(PhysicalMemory *mem, uint32_t *pfn)
     pthread_mutex_unlock(&mem->mutex);
 
     return 0;
+}
+
+void tlb_flush(TLB *tlb)
+{
+    if (tlb == NULL) return;
+
+    for (int i = 0; i < TLB_ENTRIES; i++)
+    {
+        tlb->entries[i].valid = 0;
+        tlb->entries[i].vpn = 0;
+        tlb->entries[i].pfn = 0;
+    }
 }

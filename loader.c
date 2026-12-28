@@ -15,7 +15,7 @@ static int write_virtual_word(PhysicalMemory *mem, uint32_t pt_base, uint32_t, v
     int result;
 
     // Emandako helbide birtuala definitutakoa baino handiago bada
-    if (vaddr >= (1u << MEM_ADDR_BITS)) return EINVAL;
+    if (mem == NULL || vaddr >= (1u << MEM_ADDR_BITS) || (vaddr % WORD_BYTES) != 0) return EINVAL;
 
     vpn = vaddr >> PAGE_OFFSET_BITS;    // vaddr = vpn CONCATENATE PAGE_OFFSET_BITS, >> egitean, vpn soilik eskuratzen da
     // Orri barruan zenbagarren hitzean dagoen esaten du
