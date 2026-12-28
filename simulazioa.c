@@ -8,7 +8,7 @@
 ////////////////////////////////////////////////////////
 int init_machine(Machine *m, int cpus, int cores, int hwthreads, PhysicalMemory *mem)
 {
-	if (m == NULL || mem == NULL)
+	if (m == NULL || mem == NULL || cpus <= 0 || cores <= 0 || hwthreads <= 0)
 	{
 		return EINVAL;
 	}
