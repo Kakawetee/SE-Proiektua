@@ -16,7 +16,6 @@ typedef struct Node Node;
 
 struct PCB
 {
-	MemoryInfo mm;
 	int pid;
     ProcessState egoera;
 	int life_time;

@@ -1,5 +1,6 @@
 #include "simulazioa.h"
 #include "hariak.h"
+#include "loader.h"
 
 #include <pthread.h>
 #include <errno.h>
