@@ -6,7 +6,7 @@
 
 // Hitz bat helbide birtual baten idazten du, prozesuaren orri- taularen bidez.
 // Orria oraindik mapatu gabe badago, marko fisiko berri bat esleitzen eta mapatzen du.
-static int write_virtual_word(PhysicalMemory *mem, uint32_t pt_base, uint32_t, vaddr, uint32_t value)
+static int write_virtual_word(PhysicalMemory *mem, uint32_t pt_base, uint32_t vaddr, uint32_t value)
 {
     uint32_t vpn;           // Virtual Page Number
     uint32_t word_offset;   // Dagoen desplazamendua oinarrizko direkziotik nahi den datura iritsi arte
@@ -15,7 +15,7 @@ static int write_virtual_word(PhysicalMemory *mem, uint32_t pt_base, uint32_t, v
     int result;
 
     // Emandako helbide birtuala definitutakoa baino handiago bada
-    if (mem == NULL || vaddr >= (1u << MEM_ADDR_BITS) || (vaddr % WORD_BYTES) != 0) return EINVAL;
+    if (mem == NULL || vaddr >= (1u << VMEM_ADDR_BITS) || (vaddr % WORD_BYTES) != 0) return EINVAL;
 
     vpn = vaddr >> PAGE_OFFSET_BITS;    // vaddr = vpn CONCATENATE PAGE_OFFSET_BITS, >> egitean, vpn soilik eskuratzen da
     // Orri barruan zenbagarren hitzean dagoen esaten du
