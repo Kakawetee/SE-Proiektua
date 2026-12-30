@@ -85,7 +85,10 @@ void *clockErrutina(void *arg) {
         pthread_cond_wait(&cond_timer, &mutex_timer);
     }
     // Simulazioaren amaiera adierazten du eta tenporizadoreak esnatzen ditu.
+    pthread_mutex_lock(&mutex_ilara);
     sim = 0;
+    pthread_cond_broadcast(&cond_ilara);
+    pthread_mutex_unlock(&mutex_ilara);
 
     // Timerrari tick berria baimentzen dio
     pthread_cond_broadcast(&cond_timer2);
