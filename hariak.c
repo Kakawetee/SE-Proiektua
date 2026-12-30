@@ -227,6 +227,9 @@ void *schedulerErrutina(void *arg) {
             if (process == NULL) {
                 break; 
             }
+            int pid = process->pid;
+            int life_time = process->life_time;
+
             process->quantum = args->quantum; // txanda berria (RR) beste politiketan 0
             HWThread *hw = NULL;
             if (dispatch_process(args->machine, process, &hw) != 0) {
@@ -235,7 +238,7 @@ void *schedulerErrutina(void *arg) {
                 break;
             }
             printf("[Scheduler] PID %d -> CPU %d, life_time %d, core %d, hwthread %d\n",
-                   process->pid, hw->cpu_id, process->life_time, hw->core_id, hw->thread_id);
+                   pid, hw->cpu_id, life_time, hw->core_id, hw->thread_id);
         }
     }
 
