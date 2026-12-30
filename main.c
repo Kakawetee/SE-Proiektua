@@ -138,6 +138,7 @@ int main(int argc, char *argv[])
 	if (init_machine(&machine, cpus, cores, hwthreads, &mem) != 0)
 	{
 		fprintf(stderr, "Errorea makina hasieratzean.\n");
+        mem_destroy(&mem);
 		return 1;
 	}
 
@@ -147,6 +148,7 @@ int main(int argc, char *argv[])
 		
 		fprintf(stderr, "Errorea ilara hasieratzean.\n");
 		destroy_machine(&machine);
+        mem_destroy(&mem);
 		return 1;
 	}
 
@@ -157,6 +159,7 @@ int main(int argc, char *argv[])
 		fprintf(stderr, "Errorea amaituen ilara hasieratzean.\n");
 		destroy_process_queue(&queue);
 		destroy_machine(&machine);
+        mem_destroy(&mem);
 		return 1;
 	}
 	
