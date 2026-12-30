@@ -86,6 +86,7 @@ void *clockErrutina(void *arg) {
     }
     // Simulazioaren amaiera adierazten du eta tenporizadoreak esnatzen ditu.
     pthread_mutex_lock(&mutex_ilara);
+    // Ilaran itxaroten dauden hariak ere esnatzen ditu.
     sim = 0;
     pthread_cond_broadcast(&cond_ilara);
     pthread_mutex_unlock(&mutex_ilara);
@@ -94,12 +95,6 @@ void *clockErrutina(void *arg) {
     pthread_cond_broadcast(&cond_timer2);
     pthread_cond_signal(&cond_pg);
     pthread_mutex_unlock(&mutex_timer);
-
-    pthread_mutex_lock(&mutex_ilara);
-    // Ilaran itxaroten dauden hariak ere esnatzen ditu.
-    pthread_cond_broadcast(&cond_ilara);
-    
-    pthread_mutex_unlock(&mutex_ilara);
 
     return NULL;
 }
