@@ -161,7 +161,7 @@ void *pgErrutina(void *arg) {
     }
     queue = args->queue;
 
-    while (sim) {
+    while (1) {
         pthread_mutex_lock(&mutex_timer);
         // Baldintzak tick-ak ez galtzea eta irakurketa partekatua babestea bermatzen du.
         while (sim && ticks_erloju == azken_tick) {
