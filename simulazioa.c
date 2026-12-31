@@ -3,6 +3,7 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 // *** SORTUTAKO STRUCT-AK HASIERATZEKO FUNTZIOAK *** //
 ////////////////////////////////////////////////////////
@@ -60,6 +61,8 @@ void init_pcb(PCB *pcb, int pid, int life_time, int arrival_time)
 	pcb->quantum = 0;
 	pcb->hwthread = NULL;
 	pcb->mm.code = 0; pcb->mm.data = 0; pcb->mm.pgb = 0;
+	pcb->pc = 0;
+	memset(pcb->regs, 0, sizeof(pcb->regs));
 }
 
 void init_node(Node *node, PCB *pcb)
@@ -284,7 +287,11 @@ int dispatch_process(Machine *m, PCB *pcb, HWThread **hw_out)
 			pcb->egoera = PROC_RUNNING;
 
 			m->hwthreads[i].ptbr = pcb->mm.pgb;
-			m->hwthreads[i].pc = pcb->mm.code;
+
+			// BERRESKURATU: PCB -> HW-haria
+			m->hwthreads[i].pc = pcb->pc;
+			memcpy(m->hwthreads[i].regs, pcb->regs, sizeof(pcb->regs));
+			
 			tlb_flush(&m->hwthreads[i].mmu.tlb);
 
 			m->free_hwthreads--;
@@ -335,6 +342,11 @@ void machine_consume_tick(Machine *m, ProcessQueue *ready, ProcessQueue *finishe
 			       pcb->pid, pcb->life_time);
 			pcb->egoera = PROC_READY;
 			pcb->hwthread = NULL;
+
+			// GORDE: HW-haria -> PCB (bestela hasieratik hasiko litzateke)
+			pcb->pc = hw->pc;
+			memcpy(pcb->regs, hw->regs, sizeof(pcb->regs));
+
 			hw->process = NULL;
 			hw->busy = 0;
 			m->free_hwthreads++;

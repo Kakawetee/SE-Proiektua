@@ -25,6 +25,10 @@ struct PCB
 	HWThread *hwthread; // NULL ez badago exekuzioan
 
 	MemoryInfo mm;
+	
+	// Testuingurua: prozesua HW-haritik kanpo dagoenean hemen gordetzen da
+	uint32_t pc;
+	uint32_t regs[16];
 };
 
 struct HWThread
