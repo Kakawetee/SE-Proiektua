@@ -109,5 +109,6 @@ void tlb_flush(TLB *tlb)
         tlb->entries[i].valid = 0;
         tlb->entries[i].vpn = 0;
         tlb->entries[i].pfn = 0;
+        tlb->next=0;
     }
 }

@@ -54,6 +54,7 @@ typedef struct
 
 typedef struct{
     TLBEntry entries[TLB_ENTRIES];
+    int next; //Hurrengo sarrera
 } TLB;
 
 typedef struct
