@@ -67,8 +67,14 @@ void *clockErrutina(void *arg) {
         // Hurrengo ziklorako prest dauden tenporizadoreen kontagailua berrezartzen du.
         done = 0;
         ticks_erloju++;
-        // Exekutatzen ari diren prozesuen bizitza kontsumitu
-        machine_consume_tick(args->machine, args->queue, args->finished, args->quantum);
+        // HW-hari aktibo bakoitzean agindu bat exekutatu
+        if (machine_consume_tick(args->machine, args->queue, args->finished, args->quantum) > 0) {
+            // Schedulerra esnatu libre geratu diren hariak beste prozesu batzuekin betetzeko
+            pthread_mutex_lock(&mutex_ilara);
+            tick_sched = 1;
+            pthread_cond_broadcast(&cond_ilara);
+            pthread_mutex_unlock(&mutex_ilara);
+        }
         
         // Tenporizadore guztiak batera esnatzen ditu tick berria prozesatzeko.
         pthread_cond_broadcast(&cond_timer2);

@@ -1,4 +1,5 @@
 #include "simulazioa.h"
+#include "cpu.h"
 
 #include <errno.h>
 #include <stdlib.h>
@@ -308,8 +309,10 @@ int dispatch_process(Machine *m, PCB *pcb, HWThread **hw_out)
 	return ENOSPC;
 }
 
-void machine_consume_tick(Machine *m, ProcessQueue *ready, ProcessQueue *finished, int quantum)
+int machine_consume_tick(Machine *m, ProcessQueue *ready, ProcessQueue *finished, int quantum)
 {
+	int amaituak = 0;	// tick honetan amaitutako prozesuak
+
 	pthread_mutex_lock(&m->mutex);
 	for (int i = 0; i < m->total_hwthreads; i++) {
 		HWThread *hw = &m->hwthreads[i];
@@ -318,24 +321,26 @@ void machine_consume_tick(Machine *m, ProcessQueue *ready, ProcessQueue *finishe
 		// Aske badago ez da zertan tratatu behar
 		if(!hw->busy || pcb == NULL) continue;
 
+		int emaitza = hwharia_agindua_exekutatu(hw);
+
 		pcb->life_time--;
+		if(quantum > 0) pcb->quantum--;
 
-		if(quantum > 0) pcb->quantum--; 
-
-		if(pcb->life_time<=0)
+		if(emaitza != 0)	// exit edo errorea
 		{
-			// Amaitu bada amaitzeak quantumaren aurretik lehentasuna du
-			printf("[Clock] Prozesua %d amaituta (CPU %d, core %d, thread %d)\n",
-			       pcb->pid, hw->cpu_id, hw->core_id, hw->thread_id);
+			printf("[Clock] Prozesua %d %s (CPU %d, core %d, thread %d)\n",
+			       pcb->pid, emaitza == 1 ? "amaituta" : "errorearekin gelditu da",
+			       hw->cpu_id, hw->core_id, hw->thread_id);
 
 			pcb->egoera = PROC_FINISHED;
 			pcb->hwthread = NULL;
 			hw->process = NULL;
 			hw->busy = 0;
 			m->free_hwthreads++;
+			amaituak++;
 
 			if (enqueue_pcb(finished, pcb) != 0) free(pcb);
-		} 
+		}
 		else if (quantum > 0 && pcb->quantum <= 0)
 		{
 			printf("[Clock] Prozesua %d kanporatuta, quantum-a agortu da (falta zaion bizitza: %d)\n",
@@ -355,4 +360,6 @@ void machine_consume_tick(Machine *m, ProcessQueue *ready, ProcessQueue *finishe
 		}
 	}
 	pthread_mutex_unlock(&m->mutex);
+
+	return amaituak;
 }

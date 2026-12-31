@@ -80,7 +80,7 @@ int machine_free_count(Machine *machine);
 // Helbide bikoitza HWThread-a atera ahal izateko
 int dispatch_process(Machine *machine, PCB *pcb, HWThread **hw_out);
 // prozesuaren tick-a kontsumitu
-void machine_consume_tick(Machine *machine, ProcessQueue *ready, ProcessQueue *finished, int quantum);
+int machine_consume_tick(Machine *machine, ProcessQueue *ready, ProcessQueue *finished, int quantum);
 // create_process-eko ilaratzea banandu
 int enqueue_pcb(ProcessQueue *queue, PCB *pcb);
 
