@@ -195,6 +195,12 @@ int main(int argc, char *argv[])
 	pthread_join(scheduler_thread, NULL);
 
 	// 4. Baliabide guztiak askatu
+	pthread_mutex_destroy(&mutex_timer);
+	pthread_mutex_destroy(&mutex_ilara);
+	pthread_cond_destroy(&cond_timer);
+	pthread_cond_destroy(&cond_timer2);
+	pthread_cond_destroy(&cond_pg);
+	pthread_cond_destroy(&cond_ilara);
 	destroy_process_queue(&queue);
 	destroy_process_queue(&finished);
 	destroy_machine(&machine);
