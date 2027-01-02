@@ -3,7 +3,7 @@
 #include <errno.h>
 #include <stdlib.h>
 
-// ??????
+// Memoria fisikoak dituen marko kopurua
 #define TOTAL_FRAMES (MEM_WORDS / PAGE_WORDS)
 
 int mem_init(PhysicalMemory *mem)

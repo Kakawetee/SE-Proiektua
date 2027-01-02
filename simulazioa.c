@@ -146,25 +146,6 @@ int enqueue_pcb(ProcessQueue *queue, PCB *pcb)
 	return 0;
 }
 
-int create_process(ProcessQueue *queue, int pid, int life_time, int arrival_time)
-{
-	PCB *pcb;
-	int result;
-
-	if (queue == NULL) return EINVAL;
-
-	pcb = malloc(sizeof(*pcb));
-	if (pcb == NULL) return ENOMEM;
-	
-	init_pcb(pcb, pid, life_time, arrival_time); // Pcb-a direktu pasatzen zaie, kopia sortuz gero, &pcb sartu beharko litzateke
-
-	result = enqueue_pcb(queue,pcb);
-	if(result != 0) free(pcb);
-
-	return result;
-
-}
-
 // Ilaratik prozesua ateratzeko
 int dequeue_process(ProcessQueue *queue, PCB **pcb)
 {

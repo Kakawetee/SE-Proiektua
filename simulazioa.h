@@ -83,7 +83,6 @@ int dispatch_process(Machine *machine, PCB *pcb, HWThread **hw_out);
 // prozesuaren tick-a kontsumitu
 int machine_consume_tick(Machine *machine, ProcessQueue *ready, ProcessQueue *finished, int quantum);
 void datu_segmentua_irauli(PhysicalMemory *mem, PCB *pcb); //Datuak bolkatzeko funtzioa
-// create_process-eko ilaratzea banandu
 int enqueue_pcb(ProcessQueue *queue, PCB *pcb);
 
 
@@ -94,7 +93,6 @@ void init_pcb(PCB *pcb, int pid, int life_time, int arrival_time);
 void init_node(Node *node, PCB *pcb);
 int init_process_queue(ProcessQueue *queue);
 void destroy_process_queue(ProcessQueue *queue);
-int create_process(ProcessQueue *queue, int pid, int life_time, int arrival_time);
 int dequeue_process(ProcessQueue *queue, PCB **pcb);
 
 #endif

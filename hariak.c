@@ -237,8 +237,7 @@ void *schedulerErrutina(void *arg) {
         tick_sched = 0;
         pthread_mutex_unlock(&mutex_ilara);
 
-        // Amaitutakoak jaso eta quantum-a kudeatu: hurrengo pausuetan
-
+        // Amaitutakoak eta quantum-a Clock-ak kudeatzen ditu (machine_consume_tick)
         while (machine_free_count(args->machine) > 0) {
             PCB *process = args->policy(args->queue);
             if (process == NULL) {
