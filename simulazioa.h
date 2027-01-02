@@ -20,8 +20,8 @@ struct PCB
     ProcessState egoera;
 	int life_time;
 	int arrival_time;
-    int prio; // Oraindik ez dugu inplementatuko
-    int quantum; // Oraindik ez dugu inplementatuko
+    int prio; // Oraindik ez dugu inplementatu
+	int quantum; // RR: uneko txandan geratzen zaizkion zikloak
 	HWThread *hwthread; // NULL ez badago exekuzioan
 
 	MemoryInfo mm;
@@ -53,7 +53,7 @@ typedef struct
 	int hwthreads_per_core;
 	int total_hwthreads;
 	int free_hwthreads;
-    HWThread *hwthreads; // Mal definido, queria hacer una lista
+    HWThread *hwthreads; // HW-hari guztien array-a
 	pthread_mutex_t mutex;
 } Machine;
 
