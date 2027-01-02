@@ -259,6 +259,11 @@ void *schedulerErrutina(void *arg) {
             printf("[Scheduler] PID %d -> CPU %d, life_time %d, core %d, hwthread %d\n",
                    pid, hw->cpu_id, life_time, hw->core_id, hw->thread_id);
         }
+        // Erregistroa: sistemaren uneko egoera inprimatu
+        pthread_mutex_lock(&mutex_timer);
+        int zikloa = ticks_erloju;
+        pthread_mutex_unlock(&mutex_timer);
+        egoera_inprimatu(args->machine, args->queue, args->finished, zikloa);
     }
 
     return NULL;

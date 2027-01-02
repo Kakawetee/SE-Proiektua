@@ -94,5 +94,7 @@ void init_node(Node *node, PCB *pcb);
 int init_process_queue(ProcessQueue *queue);
 void destroy_process_queue(ProcessQueue *queue);
 int dequeue_process(ProcessQueue *queue, PCB **pcb);
+// Sistemaren uneko egoera inprimatzen du
+void egoera_inprimatu(Machine *m, ProcessQueue *ready, ProcessQueue *finished, int tick);
 
 #endif

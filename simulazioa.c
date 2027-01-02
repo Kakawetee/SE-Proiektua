@@ -364,3 +364,33 @@ int machine_consume_tick(Machine *m, ProcessQueue *ready, ProcessQueue *finished
 
 	return amaituak;
 }
+
+void egoera_inprimatu(Machine *m, ProcessQueue *ready, ProcessQueue *finished, int tick)
+{
+	// Mutex-en ordena Clock-arena bera da (makina -> ilara), blokeorik ez egoteko
+	pthread_mutex_lock(&m->mutex);
+	pthread_mutex_lock(&ready->mutex);
+	pthread_mutex_lock(&finished->mutex);
+	flockfile(stdout);
+
+	printf("----- Egoera (zikloa %d) -----\n", tick);
+	printf("HW-hari libreak: %d/%d\n", m->free_hwthreads, m->total_hwthreads);
+	for (int i = 0; i < m->total_hwthreads; i++)
+	{
+		HWThread *hw = &m->hwthreads[i];
+		if (!hw->busy) continue;
+		printf("  CPU %d, core %d, thread %d: PID %d (PC 0x%06X, falta: %d)\n",
+		       hw->cpu_id, hw->core_id, hw->thread_id,
+		       hw->process->pid, hw->pc, hw->process->life_time);
+	}
+
+	printf("Prest-ilara (%d):", ready->size);
+	for (Node *n = ready->head; n != NULL; n = n->next)
+		printf(" PID %d(%d)", n->pcb->pid, n->pcb->life_time);
+	printf("\nAmaitutakoak: %d\n", finished->size);
+
+	funlockfile(stdout);
+	pthread_mutex_unlock(&finished->mutex);
+	pthread_mutex_unlock(&ready->mutex);
+	pthread_mutex_unlock(&m->mutex);
+}
