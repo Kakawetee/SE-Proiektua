@@ -123,7 +123,10 @@ void *timerErrutina(void *arg) {
         done++;
         pthread_cond_signal(&cond_timer);
         // Erlojuak tick berria baimendu arte itxaroten du.
-        pthread_cond_wait(&cond_timer2, &mutex_timer);
+        int ziklo = ticks_erloju;
+        while (sim && ticks_erloju == ziklo) {
+            pthread_cond_wait(&cond_timer2, &mutex_timer);
+        }
 
         if (!sim) {
             break;
