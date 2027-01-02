@@ -102,6 +102,11 @@ int main(int argc, char *argv[])
 			balioa = irakurriZenbakia(argv[i], argv[i + 1]);
 			quantum = balioa;
 		}
+		else if (strcmp(argv[i], "-timers") == 0)
+		{
+			balioa = irakurriZenbakia(argv[i], argv[i + 1]);
+			tenp_kop = balioa;
+		}
 		else if (strcmp(argv[i], "-policy") == 0)
 		{
 			if (strcasecmp(argv[i + 1], "FCFS") == 0)
@@ -177,7 +182,11 @@ int main(int argc, char *argv[])
 
 	for (int i = 0; i < tenp_kop; i++)
 	{
-		pthread_create(&timer_threads[i], NULL, timerErrutina, &args);
+		if (pthread_create(&timer_threads[i], NULL, timerErrutina, &args) != 0)
+		{
+			fprintf(stderr, "Errorea %d. timerra sortzean.\n", i + 1);
+			return 1;
+		}
 	}
 	
 	pthread_create(&pg_thread, NULL, loaderErrutina, &args);
