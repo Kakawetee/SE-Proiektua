@@ -139,6 +139,7 @@ int load_program(PhysicalMemory *mem, const char *path, int pid, int arrival_tim
 	pcb->mm.data = data_start;
 	pcb->mm.pgb = pt_base;
 	pcb->pc = text_start; 	// Lehen aldian kodearen hasieratik exekutatuko da
+	pcb->data_words = (uint32_t)(count - text_count);
 	
 	// 5. Segmentuak kargatu (orriak mapatuz doaz) : .text aurrena, .data jarraian
 	for (size_t i = 0; i < count && result == 0; i++)

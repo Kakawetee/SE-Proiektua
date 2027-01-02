@@ -25,6 +25,7 @@ struct PCB
 	HWThread *hwthread; // NULL ez badago exekuzioan
 
 	MemoryInfo mm;
+	uint32_t data_words;
 	
 	// Testuingurua: prozesua HW-haritik kanpo dagoenean hemen gordetzen da
 	uint32_t pc;
@@ -81,6 +82,7 @@ int machine_free_count(Machine *machine);
 int dispatch_process(Machine *machine, PCB *pcb, HWThread **hw_out);
 // prozesuaren tick-a kontsumitu
 int machine_consume_tick(Machine *machine, ProcessQueue *ready, ProcessQueue *finished, int quantum);
+void datu_segmentua_irauli(PhysicalMemory *mem, PCB *pcb); //Datuak bolkatzeko funtzioa
 // create_process-eko ilaratzea banandu
 int enqueue_pcb(ProcessQueue *queue, PCB *pcb);
 

@@ -187,6 +187,7 @@ void *loaderErrutina(void *arg) {
         PCB *pcb = NULL;
         int result = load_program(mem, path, pid, azken_tick, &pcb);
         if (result == 0) {
+            datu_segmentua_irauli(mem, pcb);
             result = enqueue_pcb(args->queue, pcb);
             if (result != 0) free(pcb);
         }

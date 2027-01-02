@@ -1,5 +1,6 @@
 #include "simulazioa.h"
 #include "cpu.h"
+#include "mmu.h"
 
 #include <errno.h>
 #include <stdlib.h>
@@ -63,6 +64,7 @@ void init_pcb(PCB *pcb, int pid, int life_time, int arrival_time)
 	pcb->hwthread = NULL;
 	pcb->mm.code = 0; pcb->mm.data = 0; pcb->mm.pgb = 0;
 	pcb->pc = 0;
+	pcb->data_words = 0;
 	memset(pcb->regs, 0, sizeof(pcb->regs));
 }
 
@@ -309,6 +311,24 @@ int dispatch_process(Machine *m, PCB *pcb, HWThread **hw_out)
 	return ENOSPC;
 }
 
+void datu_segmentua_irauli(PhysicalMemory *mem, PCB *pcb)
+{
+	flockfile(stdout);	// beste hariek ez dezaten erdian idatzi
+	printf("[.data] PID %d:\n", pcb->pid);
+	for (uint32_t i = 0; i < pcb->data_words; i++)
+	{
+		uint32_t vaddr = pcb->mm.data + i * WORD_BYTES;
+		uint32_t pfn, balioa;
+
+		if (mmu_orri_taula_kontsultatu(mem, pcb->mm.pgb, vaddr, &pfn) != 0 ||
+		    mem_read(mem, pfn * PAGE_WORDS + (vaddr & (PAGE_BYTES - 1)) / WORD_BYTES, &balioa) != 0)
+			break;
+
+		printf("    0x%06X: %08X (%d)\n", vaddr, balioa, (int32_t)balioa);
+	}
+	funlockfile(stdout);
+}
+
 int machine_consume_tick(Machine *m, ProcessQueue *ready, ProcessQueue *finished, int quantum)
 {
 	int amaituak = 0;	// tick honetan amaitutako prozesuak
@@ -331,7 +351,7 @@ int machine_consume_tick(Machine *m, ProcessQueue *ready, ProcessQueue *finished
 			printf("[Clock] Prozesua %d %s (CPU %d, core %d, thread %d)\n",
 			       pcb->pid, emaitza == 1 ? "amaituta" : "errorearekin gelditu da",
 			       hw->cpu_id, hw->core_id, hw->thread_id);
-
+			datu_segmentua_irauli(hw->mmu.mem, pcb);
 			pcb->egoera = PROC_FINISHED;
 			pcb->hwthread = NULL;
 			hw->process = NULL;
