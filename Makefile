@@ -1,7 +1,7 @@
 CC = gcc
 CFLAGS = -Wall -pthread
  
-OBJS = main.o simulazioa.o hariak.o memoria.o loader.o
+OBJS = main.o simulazioa.o hariak.o memoria.o loader.o mmu.o cpu.o
  
 all: simulatzailea
  
@@ -13,6 +13,8 @@ simulazioa.o: simulazioa.c simulazioa.h memoria.h
 hariak.o: hariak.c hariak.h simulazioa.h memoria.h loader.h
 memoria.o: memoria.c memoria.h
 loader.o: loader.c loader.h simulazioa.h memoria.h
+cpu.o: cpu.c cpu.h
+mmu.o: mmu.c mmu.h
  
 %.o: %.c
 	$(CC) $(CFLAGS) -c $<

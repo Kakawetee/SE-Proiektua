@@ -172,7 +172,7 @@ int main(int argc, char *argv[])
 	pthread_t pg_thread;
 	pthread_t scheduler_thread;
 
-	pthread_create(&pg_thread, NULL, loaderErrutina, &args);
+	pthread_create(&clock_thread, NULL, clockErrutina, &args);
 
 	for (int i = 0; i < tenp_kop; i++)
 	{
