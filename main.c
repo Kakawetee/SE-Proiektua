@@ -13,6 +13,7 @@
 // Aldagai globalak simulaziorako
 int ticks_erloju = 0;
 int tick_sched = 0;
+int tick_pg = 0;
 int sim = 1;
 int done = 0;
 int tenp_kop = 2; // 2 tenporizadore

@@ -12,6 +12,7 @@ extern int sim;
 extern int done;
 extern int tenp_kop;
 extern int tick_sched;
+extern int tick_pg;
 
 extern pthread_mutex_t mutex_timer;
 extern pthread_cond_t cond_timer;
@@ -79,8 +80,6 @@ void *clockErrutina(void *arg) {
         
         // Tenporizadore guztiak batera esnatzen ditu tick berria prozesatzeko.
         pthread_cond_broadcast(&cond_timer2);
-        // PGri tick berria jakinarazten dio; PGk bere hurrengo tartea aukeratzen du.
-        pthread_cond_signal(&cond_pg);
         pthread_mutex_unlock(&mutex_timer);
     }
 
@@ -118,6 +117,7 @@ void *timerErrutina(void *arg) {
 
     // Mutex-a begiztaren aurretik hartzen du.
     pthread_mutex_lock(&mutex_timer);
+    
     while (sim) {
         // Timer hau prest dagoela jakinarazten dio erlojuari.
         done++;
@@ -142,6 +142,12 @@ void *timerErrutina(void *arg) {
         }
 
         pthread_mutex_lock(&mutex_timer);
+
+        // Loader-ari Timer-aren tick-a jakinarazi (mutex_timer hartuta)
+        if (nire_ticks % args->timer_freq == 0) {
+            tick_pg = ticks_erloju;
+            pthread_cond_signal(&cond_pg);
+        }
     }
 
     pthread_mutex_unlock(&mutex_timer);
@@ -166,14 +172,14 @@ void *loaderErrutina(void *arg) {
 
     while (1) {
         pthread_mutex_lock(&mutex_timer);
-        while (sim && ticks_erloju == azken_tick) {
+        while (sim && tick_pg == azken_tick) {
             pthread_cond_wait(&cond_pg, &mutex_timer);
         }
         if (!sim) {
             pthread_mutex_unlock(&mutex_timer);
             break;
         }
-        azken_tick = ticks_erloju;
+        azken_tick = tick_pg;
         pthread_mutex_unlock(&mutex_timer);
 
         tick_kop++;
