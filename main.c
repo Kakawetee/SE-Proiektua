@@ -172,14 +172,14 @@ int main(int argc, char *argv[])
 	pthread_t pg_thread;
 	pthread_t scheduler_thread;
 
-	pthread_create(&clock_thread, NULL, clockErrutina, &args);
-	
+	pthread_create(&pg_thread, NULL, loaderErrutina, &args);
+
 	for (int i = 0; i < tenp_kop; i++)
 	{
 		pthread_create(&timer_threads[i], NULL, timerErrutina, &args);
 	}
 	
-	pthread_create(&pg_thread, NULL, pgErrutina, &args);
+	pthread_create(&pg_thread, NULL, loaderErrutina, &args);
 	pthread_create(&scheduler_thread, NULL, schedulerErrutina, &args);
 
 	// 3. pthread_join bidez simulazioa amaitzen den arte itxaron

@@ -1,5 +1,6 @@
 #include "simulazioa.h"
 #include "hariak.h"
+#include "loader.h"
 
 #include <errno.h>
 #include <stdlib.h>
@@ -147,28 +148,27 @@ void *timerErrutina(void *arg) {
     return NULL;
 }
 
-void *pgErrutina(void *arg) {
+// Loader-ak ProcessGenerator ordezkatzen du: progXXX.elf fitxategiak ordenan kargatzen ditu
+void *loaderErrutina(void *arg) {
     ThreadArgs *args = (ThreadArgs *)arg;
-    ProcessQueue *queue;
     int pid = 1;
     int azken_tick = 0;
     int hurrengo_sorrera = 1;
     int tick_kop = 0;
+    int amaituta = 0;   // 1 = ez dago programa gehiago
 
-    if (args == NULL || args->queue == NULL || args->timer_freq < 1) {
-        // Ilara gabe ezin da prozesurik sortu.
-        fprintf(stderr, "Error: Invalid queue in pgErrutina\n");
+    if (args == NULL || args->queue == NULL || args->machine == NULL || args->timer_freq < 1) {
+        fprintf(stderr, "Error: Invalid arguments to loaderErrutina\n");
         return NULL;
     }
-    queue = args->queue;
+    // Memoria fisikoa HW-harien MMUtik lortzen da
+    PhysicalMemory *mem = args->machine->hwthreads[0].mmu.mem;
 
     while (1) {
         pthread_mutex_lock(&mutex_timer);
-        // Baldintzak tick-ak ez galtzea eta irakurketa partekatua babestea bermatzen du.
         while (sim && ticks_erloju == azken_tick) {
             pthread_cond_wait(&cond_pg, &mutex_timer);
         }
-
         if (!sim) {
             pthread_mutex_unlock(&mutex_timer);
             break;
@@ -177,21 +177,30 @@ void *pgErrutina(void *arg) {
         pthread_mutex_unlock(&mutex_timer);
 
         tick_kop++;
-        // Oraindik ez da aukeratutako ausazko tartea bete.
-        if (tick_kop < hurrengo_sorrera) {
+        if (amaituta || tick_kop < hurrengo_sorrera) {
             continue;
         }
 
-        // Prozesu bat ausazko iraupenarekin sortu eta ilaran sartzen du.
-        int life_time = (rand() % 10) + 1;
-        if (create_process(queue, pid, life_time, azken_tick) == 0) {
-            printf("[PG] Prozesua sortuta, PIDa: %d\n", pid);
-            pid++;
-        }
-        tick_kop = 0;
-        // Hurrengo prozesua beste tarte aldakor baten ondoren sortuko da.
-        hurrengo_sorrera = (rand() % args->timer_freq) + 1;
+        char path[32];
+        snprintf(path, sizeof(path), "prog%03d.elf", pid - 1);  // PID 1 -> prog000.elf
 
+        PCB *pcb = NULL;
+        int result = load_program(mem, path, pid, azken_tick, &pcb);
+        if (result == 0) {
+            result = enqueue_pcb(args->queue, pcb);
+            if (result != 0) free(pcb);
+        }
+
+        if (result == 0) {
+            printf("[Loader] %s kargatuta, PIDa: %d\n", path, pid);
+            pid++;
+        } else {
+            printf("[Loader] Ezin da %s kargatu, ez da gehiago kargatuko\n", path);
+            amaituta = 1;
+        }
+
+        tick_kop = 0;
+        hurrengo_sorrera = (rand() % args->timer_freq) + 1;
     }
 
     return NULL;

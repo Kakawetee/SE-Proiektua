@@ -2,3 +2,4 @@ simulatzailea
 *.o
 *.pdf
 *.out
+*.elf
